@@ -1,368 +1,629 @@
-import React from 'react';
+import React, { useState } from 'react';
+
+const DESKTOP_REPO = 'https://github.com/Kevin-47/windows-companion';
+const DESKTOP_RELEASES = 'https://github.com/Kevin-47/windows-companion/releases';
+const ANDROID_REPO = 'https://github.com/Kevin-47/android-companion';
+const ANDROID_RELEASES = 'https://github.com/Kevin-47/android-companion/releases';
+
+const DESKTOP_MODULES = [
+  {
+    id: 'launcher',
+    name: 'Quick Launcher',
+    tag: 'Command Palette',
+    summary: 'Instant keyboard-driven launcher for apps, files, URLs, and system commands.',
+    details:
+      'Summon from anywhere with a global hotkey. Fuzzy-search installed applications, jump to project directories, or trigger companion modules in milliseconds without touching your mouse.',
+    highlights: ['Global hotkey trigger', 'Fuzzy search indexing', 'Sub-10ms response'],
+  },
+  {
+    id: 'macros',
+    name: 'AI & Live Macros',
+    tag: 'Gemini Powered',
+    summary: 'Generate multi-step automations from natural language or record live keystroke sequences.',
+    details:
+      'Describe your ideal setup in plain English and let Google Gemini API compile it into executable actions—or bind live multi-step macros to custom shortcuts.',
+    highlights: ['Natural-language prompts', 'Polymorphic actions', 'Custom hotkey bindings'],
+  },
+  {
+    id: 'fileshare',
+    name: 'LAN File Share',
+    tag: 'Zero Cloud',
+    summary: 'High-speed peer-to-peer file transfers across devices on your local Wi-Fi.',
+    details:
+      'Drag and drop files on your PC and send them straight to your Android device or another workstation on the same network—no size caps, no accounts, no internet required.',
+    highlights: ['Full Wi-Fi LAN speed', 'Works on mobile hotspot', 'Zero cloud storage'],
+  },
+  {
+    id: 'clipboard',
+    name: 'Clipboard Sync',
+    tag: 'Real-Time Bridge',
+    summary: 'Seamless clipboard synchronization between Windows and Android over LAN.',
+    details:
+      'Copy a link, code snippet, or OTP on one device and paste it immediately on the other. Runs silently over your local network with instant propagation.',
+    highlights: ['Bidirectional LAN sync', 'Instant text transfer', 'History-ready'],
+  },
+  {
+    id: 'snapzones',
+    name: 'Snap Zones',
+    tag: 'Window Tiling',
+    summary: 'Precision custom window layouts for multi-monitor and ultrawide setups.',
+    details:
+      'Define custom grid zones and snap windows effortlessly into place to keep your IDE, terminal, browser, and docs perfectly organized.',
+    highlights: ['Custom grid layouts', 'Multi-monitor aware', 'Zero lag'],
+  },
+  {
+    id: 'expander',
+    name: 'Text Expander',
+    tag: 'Snippets',
+    summary: 'Expand short triggers into full templates, boilerplate code, or signatures.',
+    details:
+      'Type a compact keyword anywhere in Windows and watch it expand into formatted text, code snippets, or dynamic timestamps.',
+    highlights: ['System-wide expansion', 'Custom triggers', 'Developer templates'],
+  },
+  {
+    id: 'ocr',
+    name: 'Screen OCR',
+    tag: 'Text Extraction',
+    summary: 'Capture any region of your screen and extract selectable text instantly.',
+    details:
+      'Grab uncopyable text from images, videos, error dialogs, or PDFs directly to your clipboard with a single shortcut.',
+    highlights: ['Region capture', 'Instant clipboard copy', 'Offline capable'],
+  },
+];
+
+const AI_MACRO_PRESETS = [
+  {
+    id: 'cp',
+    label: 'Competitive Programming',
+    prompt: '"Set up my competitive programming workspace for Codeforces"',
+    steps: [
+      'Resolved path: C:/Users/kevin/Codeforces',
+      'Mapped action: Open Folder in Explorer',
+      'Mapped action: Launch VS Code (--reuse-window)',
+      'Mapped action: Open URL (codeforces.com/contests)',
+    ],
+    status: 'Macro compiled & bound to Ctrl+Alt+C',
+  },
+  {
+    id: 'focus',
+    label: 'Deep Work Mode',
+    prompt: '"Start deep work: open Obsidian, Spotify lo-fi, and snap terminal left"',
+    steps: [
+      'Mapped action: Launch Obsidian.exe',
+      'Mapped action: Launch Spotify.exe (Focus Playlist)',
+      'Mapped action: Snap Windows Terminal -> Left Zone (50%)',
+      'Mapped action: Enable Do Not Disturb',
+    ],
+    status: 'Macro compiled & bound to Ctrl+Alt+F',
+  },
+  {
+    id: 'dev',
+    label: 'Full-Stack Dev',
+    prompt: '"Boot my React + Qt dev environment and open localhost"',
+    steps: [
+      'Resolved path: C:/Projects/windows-companion',
+      'Mapped action: Run Terminal (npm run dev)',
+      'Mapped action: Open URL (http://localhost:5173)',
+      'Mapped action: Snap Browser -> Right Zone (50%)',
+    ],
+    status: 'Macro compiled & bound to Ctrl+Alt+D',
+  },
+];
+
+const ANDROID_FEATURES = [
+  {
+    id: 'qr',
+    title: 'Wi-Fi QR Pairing',
+    subtitle: 'Instant LAN Handshake',
+    description: 'Scan a QR code generated by Windows Companion to pair over local Wi-Fi in under two seconds—no manual IP typing.',
+    badge: 'PAIRED • 192.168.1.42',
+  },
+  {
+    id: 'transfer',
+    title: 'LAN File Transfers',
+    subtitle: 'Direct Device-to-Device',
+    description: 'Send photos, APKs, or documents between Android and Windows at full local network speed without cables or cloud uploads.',
+    badge: 'TRANSFERRING • 48.2 MB/s',
+  },
+  {
+    id: 'clip',
+    title: 'Real-Time Clipboard Sync',
+    subtitle: 'Copy Here, Paste There',
+    description: 'Real-time clipboard bridge over LAN so URLs, snippets, and verification codes flow effortlessly between phone and PC.',
+    badge: 'CLIPBOARD SYNC • ACTIVE',
+  },
+  {
+    id: 'notif',
+    title: 'Notification Bridge',
+    subtitle: 'Stay in Flow',
+    description: 'Mirror incoming Android notifications directly to your Windows desktop so you never break focus to check your phone.',
+    badge: 'NOTIFICATIONS • MIRRORED',
+  },
+  {
+    id: 'media',
+    title: 'Media Remote',
+    subtitle: 'Control From Anywhere',
+    description: 'Play, pause, skip tracks, and adjust Windows system volume right from your Android device.',
+    badge: 'MEDIA REMOTE • CONNECTED',
+  },
+];
 
 export default function MainContent() {
+  const [activeModuleId, setActiveModuleId] = useState(DESKTOP_MODULES[0].id);
+  const [activePresetId, setActivePresetId] = useState(AI_MACRO_PRESETS[0].id);
+  const [activeAndroidId, setActiveAndroidId] = useState(ANDROID_FEATURES[0].id);
+
+  const activeModule = DESKTOP_MODULES.find((m) => m.id === activeModuleId) || DESKTOP_MODULES[0];
+  const activePreset = AI_MACRO_PRESETS.find((p) => p.id === activePresetId) || AI_MACRO_PRESETS[0];
+  const activeAndroid = ANDROID_FEATURES.find((a) => a.id === activeAndroidId) || ANDROID_FEATURES[0];
+
   return (
     <>
-      {/* Core Philosophy (id="features") */}
-      <section id="features" className="py-32 px-6">
+      {/* Design Philosophy */}
+      <section id="features" className="py-28 px-6">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-20">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">Design Philosophy</h2>
-            <p className="text-xl text-[#a1a1aa] max-w-2xl mx-auto">Built on principles that prioritize user control, performance, and simplicity.</p>
+          <div className="text-center mb-16">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#00d9ff]">
+              Core Principles
+            </span>
+            <h2 className="text-4xl md:text-5xl font-bold mt-2 mb-4 tracking-tight text-white">
+              Design Philosophy
+            </h2>
+            <p className="text-lg text-[#a1a1aa] max-w-2xl mx-auto">
+              Built on principles that prioritize user control, native speed, and local privacy.
+            </p>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="module-card p-8 rounded-2xl group hover:bg-[#1a1a28]/50 transition-all duration-300">
-              <div className="feature-icon mb-6 w-14 h-14 group-hover:scale-110 transition-transform duration-300">
-                <svg width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="module-card p-7 rounded-2xl group">
+              <div className="feature-icon mb-5 group-hover:scale-110 transition-transform">
+                <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
                   <rect x="3" y="3" width="7" height="7" rx="1" />
                   <rect x="14" y="3" width="7" height="7" rx="1" />
                   <rect x="14" y="14" width="7" height="7" rx="1" />
                   <rect x="3" y="14" width="7" height="7" rx="1" />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold mb-3">Modular</h3>
-              <p className="text-[#a1a1aa] text-sm leading-7">Each utility is an independent module with its own logic and UI, promoting clean architecture and maintainability.</p>
+              <h3 className="text-xl font-semibold mb-2 text-white">Modular</h3>
+              <p className="text-[#a1a1aa] text-sm leading-7">
+                Each utility is an isolated module with its own logic and UI—enable only what your workflow needs.
+              </p>
             </div>
-            <div className="module-card p-8 rounded-2xl group hover:bg-[#1a1a28]/50 transition-all duration-300">
-              <div className="feature-icon mb-6 w-14 h-14 group-hover:scale-110 transition-transform duration-300">
-                <svg width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="10" />
+
+            <div className="module-card p-7 rounded-2xl group">
+              <div className="feature-icon mb-5 group-hover:scale-110 transition-transform">
+                <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9" />
                   <circle cx="12" cy="12" r="3" />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold mb-3">Background-First</h3>
-              <p className="text-[#a1a1aa] text-sm leading-7">Runs silently in the system tray, consuming minimal resources while remaining instantly accessible when needed.</p>
+              <h3 className="text-xl font-semibold mb-2 text-white">Background-First</h3>
+              <p className="text-[#a1a1aa] text-sm leading-7">
+                Lives quietly in your Windows system tray, consuming minimal resources until summoned by hotkey.
+              </p>
             </div>
-            <div className="module-card p-8 rounded-2xl group hover:bg-[#1a1a28]/50 transition-all duration-300">
-              <div className="feature-icon mb-6 w-14 h-14 group-hover:scale-110 transition-transform duration-300">
-                <svg width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
+
+            <div className="module-card p-7 rounded-2xl group">
+              <div className="feature-icon mb-5 group-hover:scale-110 transition-transform">
+                <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold mb-3">Local-First</h3>
-              <p className="text-[#a1a1aa] text-sm leading-7">No cloud dependency, no accounts. Works entirely on your local network with LAN-based device communication.</p>
+              <h3 className="text-xl font-semibold mb-2 text-white">Local-First</h3>
+              <p className="text-[#a1a1aa] text-sm leading-7">
+                No cloud accounts, no telemetry, no subscriptions. Cross-device sync happens strictly over your LAN.
+              </p>
             </div>
-            <div className="module-card p-8 rounded-2xl group hover:bg-[#1a1a28]/50 transition-all duration-300">
-              <div className="feature-icon mb-6 w-14 h-14 group-hover:scale-110 transition-transform duration-300">
-                <svg width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+
+            <div className="module-card p-7 rounded-2xl group">
+              <div className="feature-icon mb-5 group-hover:scale-110 transition-transform">
+                <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
                   <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold mb-3">Performance</h3>
-              <p className="text-[#a1a1aa] text-sm leading-7">Native C++ implementation with Qt provides fast startup, low memory footprint, and responsive interactions.</p>
+              <h3 className="text-xl font-semibold mb-2 text-white">Native C++ Speed</h3>
+              <p className="text-[#a1a1aa] text-sm leading-7">
+                Engineered with C++20 and Qt 6 for instant startup, crisp native rendering, and low memory overhead.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Modules */}
-      <section id="modules" className="py-32 px-6 bg-[#12121a]/30 border-y border-[#27273a]/50">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-20">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">Productivity Modules</h2>
-            <p className="text-lg text-[#a1a1aa] max-w-2xl mx-auto">Independent utilities unified under one seamless interface</p>
+      {/* Interactive Productivity Modules Explorer */}
+      <section id="modules" className="py-28 px-6 bg-[#101018]/40 border-y border-[#242436]/60">
+        <div className="max-w-6xl mx-auto space-y-16">
+          <div className="text-center">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#00d9ff]">
+              7 Integrated Utilities
+            </span>
+            <h2 className="text-4xl md:text-5xl font-bold mt-2 mb-4 tracking-tight text-white">
+              Productivity Modules
+            </h2>
+            <p className="text-lg text-[#a1a1aa] max-w-2xl mx-auto">
+              Explore every module included in Windows Companion. Click any utility to inspect its capabilities.
+            </p>
           </div>
-          <div className="space-y-12">
-            {/* AI Macro Generator */}
-            <div className="module-card p-10 rounded-2xl border border-[#60cdff]/30 bg-gradient-to-br from-[#60cdff]/5 to-transparent hover:border-[#60cdff]/60 transition-colors relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-3 bg-[#60cdff]/10 rounded-bl-xl text-[#60cdff] font-bold text-xs uppercase tracking-widest border-b border-l border-[#60cdff]/20">
-                New in v1.1.0
-              </div>
-              <div className="grid md:grid-cols-2 gap-12 items-center">
-                <div className="flex flex-col justify-center">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-12 h-12 rounded-xl bg-[#60cdff]/20 flex items-center justify-center text-[#60cdff] font-mono text-xl shadow-[0_0_15px_rgba(96,205,255,0.4)]">
-                      ✨
-                    </div>
-                    <h3 className="text-3xl font-bold text-white drop-shadow-md">AI Macro Generator</h3>
-                  </div>
-                  <p className="text-[#a1a1aa] mb-6 leading-relaxed text-lg">
-                    Describe your perfect workspace in natural language. Powered by the Google Gemini API, TowerToys intelligently parses your prompt, understands your context, and dynamically builds a complex automation sequence instantly.
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-6">
-                     <span className="px-3 py-1 bg-[#1a1a28] rounded-full text-xs text-[#60cdff] border border-[#60cdff]/20">Gemini API</span>
-                     <span className="px-3 py-1 bg-[#1a1a28] rounded-full text-xs text-[#a1a1aa]">Context-Aware</span>
-                     <span className="px-3 py-1 bg-[#1a1a28] rounded-full text-xs text-[#a1a1aa]">Natural Language</span>
-                  </div>
-                </div>
-                
-                <div className="bg-[#0a0a0f] rounded-xl border border-[#27273a] p-6 shadow-2xl relative">
-                   <div className="flex items-center gap-3 mb-4 pb-4 border-b border-[#27273a]">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#60cdff] to-[#0088cc] flex items-center justify-center text-white font-bold text-sm">You</div>
-                      <div className="text-sm text-[#e4e4e7] italic">"Set up my competitive programming environment for Codeforces"</div>
-                   </div>
-                   <div className="space-y-3 font-mono text-xs">
-                      <div className="text-[#a1a1aa]">Generating automation sequence...</div>
-                      <div className="text-[#c3e88d] flex items-center gap-2"><svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" /></svg> Resolved path: C:/Users/User/Codeforces</div>
-                      <div className="text-[#c3e88d] flex items-center gap-2"><svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" /></svg> Mapped action: Open Folder</div>
-                      <div className="text-[#c3e88d] flex items-center gap-2"><svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" /></svg> Mapped action: Open URL (codeforces.com/contests)</div>
-                      <div className="text-[#c3e88d] flex items-center gap-2"><svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" /></svg> Mapped action: Open Application (Spotify.exe)</div>
-                      <div className="mt-4 pt-4 border-t border-[#27273a] text-[#60cdff] font-bold">✓ Macro successfully created and bound to hotkey.</div>
-                   </div>
-                </div>
-              </div>
+
+          {/* Interactive Module Selector */}
+          <div className="module-card rounded-3xl p-6 sm:p-10">
+            <div className="flex flex-wrap gap-2.5 pb-8 border-b border-[#242436]">
+              {DESKTOP_MODULES.map((mod) => {
+                const isActive = mod.id === activeModuleId;
+                return (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    onClick={() => setActiveModuleId(mod.id)}
+                    className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+                      isActive
+                        ? 'bg-[#00d9ff] text-[#07070c] font-semibold shadow-[0_0_20px_rgba(0,217,255,0.3)]'
+                        : 'bg-[#0b0b12] text-[#a1a1aa] border border-[#242436] hover:border-[#00d9ff]/40 hover:text-white'
+                    }`}
+                  >
+                    {mod.name}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Macro Manager */}
-            <div className="module-card p-10 rounded-2xl border border-[#27273a] hover:border-[#00d9ff]/30 transition-colors">
-              <div className="grid md:grid-cols-2 gap-12 items-center">
-                <div className="flex flex-col justify-center">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-12 h-12 rounded-xl bg-[#00d9ff]/10 flex items-center justify-center text-[#00d9ff] font-mono text-xl">
-                      {'{ }'}
-                    </div>
-                    <h3 className="text-2xl font-bold">Macro Manager</h3>
-                  </div>
-                  <p className="text-[#a1a1aa] mb-6 leading-relaxed text-lg">
-                    Create complex, multi-step macros triggered by keyboard shortcuts. Chain multiple actions together: open applications, launch URLs, or access workspaces.
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-6">
-                     <span className="px-3 py-1 bg-[#1a1a28] rounded-full text-xs text-[#a1a1aa]">Keyboard Shortcuts</span>
-                     <span className="px-3 py-1 bg-[#1a1a28] rounded-full text-xs text-[#a1a1aa]">Multi-step</span>
-                     <span className="px-3 py-1 bg-[#1a1a28] rounded-full text-xs text-[#a1a1aa]">Automation</span>
-                  </div>
-                </div>
-                
-                <div className="rounded-xl border border-[#27273a] bg-[#0a0a0f] p-2 shadow-2xl overflow-hidden">
-                  <img src="/screenshot-macro.png" alt="Macro Manager Interface" className="w-full h-auto rounded-lg border border-[#1a1a28]" />
-                </div>
-              </div>
-            </div>
-
-            {/* Clipboard Sync */}
-            <div className="module-card p-10 rounded-2xl border border-[#27273a] hover:border-[#00d9ff]/30 transition-colors">
-              <div className="grid md:grid-cols-2 gap-12">
-                 <div className="order-2 md:order-1 flex items-center justify-center p-8 bg-[#0a0a0f]/50 rounded-xl border border-[#27273a]/50">
-                    <div className="relative">
-                        {/* Desktop Icon */}
-                        <div className="absolute -left-16 top-1/2 -translate-y-1/2 w-32 h-24 bg-[#1a1a28] border-2 border-[#27273a] rounded-lg flex items-center justify-center z-10">
-                            <div className="w-24 h-16 bg-[#0a0a0f] rounded"></div>
-                        </div>
-                        {/* Phone Icon */}
-                        <div className="absolute -right-16 top-1/2 -translate-y-1/2 w-16 h-32 bg-[#1a1a28] border-2 border-[#27273a] rounded-xl flex items-center justify-center z-10">
-                            <div className="w-12 h-24 bg-[#0a0a0f] rounded-lg"></div>
-                        </div>
-                        {/* Flow Line */}
-                        <div className="w-48 h-1 bg-gradient-to-r from-[#00d9ff] to-[#0088cc] opacity-50 relative">
-                             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#00d9ff] w-3 h-3 rounded-full animate-ping"></div>
-                        </div>
-                    </div>
-                 </div>
-                 <div className="order-1 md:order-2 flex flex-col justify-center">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-12 h-12 rounded-xl bg-[#00d9ff]/10 flex items-center justify-center text-[#00d9ff]">
-                      <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-                      </svg>
-                    </div>
-                    <h3 className="text-2xl font-bold">Clipboard Sync</h3>
-                  </div>
-                  <p className="text-[#a1a1aa] mb-6 leading-relaxed text-lg">
-                    Monitors clipboard changes on your desktop and syncs data to your mobile device over LAN. Copy on PC, paste on phone seamlessly.
-                  </p>
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3 text-sm p-3 rounded-lg bg-[#00d9ff]/5 border border-[#00d9ff]/10">
-                      <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16" className="text-[#00d9ff]">
-                        <path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" />
-                      </svg>
-                      <span className="text-[#e4e4e7]">Desktop → Mobile Sync</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm p-3 rounded-lg border border-[#27273a] opacity-60">
-                      <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
-                      </svg>
-                      <span>Bidirectional (Planned for v2.0)</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* File Share */}
-            <div className="module-card p-10 rounded-2xl border border-[#27273a] hover:border-[#00d9ff]/30 transition-colors">
-              <div className="grid md:grid-cols-2 gap-12 items-center">
-                <div className="order-2 md:order-1 rounded-xl border border-[#27273a] bg-[#0a0a0f] p-2 shadow-2xl overflow-hidden">
-                  <img src="/screenshot-fileshare.png" alt="File Share Interface" className="w-full h-auto rounded-lg border border-[#1a1a28]" />
-                </div>
-                <div className="order-1 md:order-2 flex flex-col justify-center">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-12 h-12 rounded-xl bg-[#00d9ff]/10 flex items-center justify-center text-[#00d9ff]">
-                      <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="7 10 12 15 17 10" />
-                        <line x1="12" y1="15" x2="12" y2="3" />
-                      </svg>
-                    </div>
-                    <h3 className="text-2xl font-bold">Local File Share</h3>
-                  </div>
-                  <p className="text-[#a1a1aa] mb-6 leading-relaxed text-lg">
-                    Fast, secure file sharing between devices on the same local network. No cloud services, no account creation, no internet dependency. Works over LAN or mobile hotspot for true peer-to-peer file transfer.
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    <span className="px-4 py-2 bg-[#1a1a28] border border-[#27273a] rounded-lg text-sm text-[#e4e4e7]">LAN-based</span>
-                    <span className="px-4 py-2 bg-[#1a1a28] border border-[#27273a] rounded-lg text-sm text-[#e4e4e7]">No cloud</span>
-                    <span className="px-4 py-2 bg-[#1a1a28] border border-[#27273a] rounded-lg text-sm text-[#e4e4e7]">Works offline</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Mobile Companion */}
-      <section className="py-32 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="module-card p-12 rounded-3xl overflow-hidden relative">
-            <div className="grid md:grid-cols-2 gap-16 items-center relative z-10">
-              <div>
-                <div className="inline-block px-3 py-1 bg-[#0088cc]/10 border border-[#0088cc]/30 rounded-full text-xs font-semibold tracking-wider text-[#00d9ff] mb-6">
-                  MOBILE COMPANION
-                </div>
-                <h2 className="text-4xl md:text-5xl font-bold mb-6">TowerToys Companion</h2>
-                <p className="text-[#a1a1aa] mb-8 leading-relaxed text-lg">
-                  A lightweight Android companion app built with Kotlin. Integrates seamlessly with the desktop Clipboard Sync module, enabling smooth data transfer between your PC and mobile device over local network.
+            <div className="grid md:grid-cols-5 gap-8 pt-8 items-center">
+              <div className="md:col-span-3 space-y-4">
+                <span className="inline-block px-3 py-1 rounded-full text-xs font-mono bg-[#00d9ff]/10 text-[#00d9ff] border border-[#00d9ff]/25">
+                  {activeModule.tag}
+                </span>
+                <h3 className="text-3xl font-bold text-white">{activeModule.name}</h3>
+                <p className="text-base text-[#e4e4e7] font-medium">{activeModule.summary}</p>
+                <p className="text-sm sm:text-base text-[#a1a1aa] leading-relaxed">
+                  {activeModule.details}
                 </p>
-                <div className="space-y-4 mb-10">
-                  <div className="flex items-center gap-4">
-                    <div className="w-8 h-8 rounded-full bg-[#0088cc]/10 flex items-center justify-center text-[#0088cc]">
-                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" /></svg>
-                    </div>
-                    <span className="text-[#e4e4e7]">Built with Kotlin for Android</span>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <div className="w-8 h-8 rounded-full bg-[#7c3aed]/10 flex items-center justify-center text-[#7c3aed]">
-                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" /></svg>
-                    </div>
-                    <span className="text-[#e4e4e7]">Lightweight and purpose-built</span>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <div className="w-8 h-8 rounded-full bg-[#7c3aed]/10 flex items-center justify-center text-[#7c3aed]">
-                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" /></svg>
-                    </div>
-                    <span className="text-[#e4e4e7]">Local network communication</span>
-                  </div>
+              </div>
+
+              <div className="md:col-span-2 bg-[#07070c] rounded-2xl border border-[#242436] p-6 space-y-3">
+                <div className="text-xs font-mono uppercase tracking-wider text-[#a1a1aa] mb-2">
+                  Module Highlights
                 </div>
-                <div className="flex flex-wrap gap-4">
-                  <a href="https://github.com/DoonMad/TowerToys-Companion/releases/download/v1.0.0/app-debug.apk" target="_blank" rel="noopener noreferrer" className="download-btn shadow-lg shadow-[#0088cc]/20 border border-[#0088cc]/50 from-[#0088cc] to-[#005580] hover:shadow-xl hover:-translate-y-0.5">
-                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-                      <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z" />
-                      <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z" />
-                    </svg>
-                    Download APK
-                  </a>
-                  <a href="https://github.com/DoonMad/TowerToys-Companion" target="_blank" rel="noopener noreferrer" className="secondary-btn bg-[#0a0a0f]/50 backdrop-blur-md">
-                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-                      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
-                    </svg>
-                    View Source
-                  </a>
+                {activeModule.highlights.map((item) => (
+                  <div
+                    key={item}
+                    className="flex items-center gap-3 p-3 rounded-xl bg-[#101018] border border-[#242436]/80 text-sm text-[#e4e4e7]"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-[#00d9ff] shrink-0" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive AI & Live Macro Spotlight */}
+          <div className="module-card p-8 sm:p-10 rounded-3xl border border-[#00d9ff]/30 bg-gradient-to-br from-[#00d9ff]/5 via-transparent to-[#8b5cf6]/5 relative overflow-hidden">
+            <div className="grid md:grid-cols-2 gap-10 items-center">
+              <div className="space-y-6">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00d9ff]/10 border border-[#00d9ff]/30 text-xs font-mono text-[#00d9ff]">
+                  AI &amp; LIVE MACROS
+                </div>
+                <h3 className="text-3xl font-bold text-white">
+                  Natural-Language Automation
+                </h3>
+                <p className="text-[#a1a1aa] leading-relaxed">
+                  Describe your ideal workspace in plain English. Powered by the <strong className="text-white">Google Gemini API</strong>, Windows Companion parses your intent and compiles a multi-step macro bound to your chosen hotkey.
+                </p>
+                <div className="space-y-2">
+                  <div className="text-xs font-mono text-[#a1a1aa] uppercase tracking-wider">
+                    Try a sample prompt:
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {AI_MACRO_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => setActivePresetId(preset.id)}
+                        className={`px-3.5 py-2 rounded-lg text-xs font-mono transition-all ${
+                          preset.id === activePresetId
+                            ? 'bg-[#00d9ff]/20 text-[#7ceeff] border border-[#00d9ff]/60'
+                            : 'bg-[#07070c] text-[#a1a1aa] border border-[#242436] hover:text-white'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-              <div className="flex justify-center">
-                 {/* Abstract representation of the companion app */}
-                 <div className="relative w-64 h-[500px] bg-[#0a0a0f] border-[6px] border-[#27273a] rounded-[3rem] shadow-2xl p-4 flex flex-col z-10 rotate-3 transition-transform hover:rotate-0 duration-500">
-                    <div className="w-16 h-1 bg-[#27273a] rounded-full mx-auto mb-6"></div>
-                    <div className="flex-1 space-y-4">
-                        <div className="h-24 bg-[#0088cc]/10 rounded-2xl flex items-center justify-center border border-[#0088cc]/20">
-                            <span className="text-[#00d9ff] text-xs font-mono">Clipboard Sync Active</span>
-                        </div>
-                        <div className="h-8 w-3/4 bg-[#1a1a28] rounded-lg"></div>
-                        <div className="h-8 w-1/2 bg-[#1a1a28] rounded-lg"></div>
-                        <div className="mt-8 p-4 bg-[#1a1a28]/50 rounded-xl space-y-2 border border-[#27273a]/50">
-                            <div className="h-2 w-full bg-[#27273a] rounded"></div>
-                            <div className="h-2 w-5/6 bg-[#27273a] rounded"></div>
-                        </div>
+
+              <div className="bg-[#07070c] rounded-2xl border border-[#242436] p-6 shadow-2xl">
+                <div className="flex items-center gap-3 mb-4 pb-4 border-b border-[#242436]">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#00d9ff] to-[#8b5cf6] flex items-center justify-center text-[#07070c] font-bold text-xs">
+                    KG
+                  </div>
+                  <div className="text-sm text-[#e4e4e7] italic">{activePreset.prompt}</div>
+                </div>
+                <div className="space-y-2.5 font-mono text-xs">
+                  <div className="text-[#a1a1aa]">Compiling automation pipeline...</div>
+                  {activePreset.steps.map((step) => (
+                    <div key={step} className="text-[#c3e88d] flex items-center gap-2">
+                      <span className="text-[#00d9ff]">✓</span>
+                      <span>{step}</span>
                     </div>
-                    <div className="mt-auto h-1 w-1/3 bg-[#27273a] rounded-full mx-auto"></div>
-                 </div>
-                 {/* Glow behind phone */}
-                 <div className="absolute top-1/2 right-0 -translate-y-1/2 w-96 h-96 bg-[#0088cc]/30 blur-[100px] rounded-full -z-0"></div>
+                  ))}
+                  <div className="mt-4 pt-3 border-t border-[#242436] text-[#00d9ff] font-semibold">
+                    ⚡ {activePreset.status}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Visual Screenshots: Macro Manager & LAN File Share */}
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="module-card p-6 sm:p-8 rounded-2xl space-y-5">
+              <div>
+                <h3 className="text-2xl font-bold text-white">Macro Manager</h3>
+                <p className="text-sm text-[#a1a1aa] mt-1">
+                  Chain apps, URLs, folders, and live keystrokes into single-hotkey workflows.
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#242436] bg-[#07070c] p-1.5 overflow-hidden">
+                <img
+                  src="/screenshot-macro.png"
+                  alt="Macro Manager Interface"
+                  className="w-full h-auto rounded-lg"
+                />
+              </div>
+            </div>
+
+            <div className="module-card p-6 sm:p-8 rounded-2xl space-y-5">
+              <div>
+                <h3 className="text-2xl font-bold text-white">LAN File Share</h3>
+                <p className="text-sm text-[#a1a1aa] mt-1">
+                  Peer-to-peer transfers over local Wi-Fi or hotspot with zero cloud intermediaries.
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#242436] bg-[#07070c] p-1.5 overflow-hidden">
+                <img
+                  src="/screenshot-fileshare.png"
+                  alt="LAN File Share Interface"
+                  className="w-full h-auto rounded-lg"
+                />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Architecture */}
-      <section className="py-32 px-6 bg-[#12121a]/30 border-y border-[#27273a]/50">
+      {/* Android Companion Section */}
+      <section id="companion" className="py-28 px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-20">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">System Architecture</h2>
-            <p className="text-lg text-[#a1a1aa]">Built with scalability and maintainability in mind</p>
+          <div className="module-card p-8 sm:p-12 rounded-3xl overflow-hidden relative">
+            <div className="grid lg:grid-cols-2 gap-12 items-center relative z-10">
+              <div className="space-y-6">
+                <div className="inline-block px-3 py-1 bg-[#3ddc84]/10 border border-[#3ddc84]/30 rounded-full text-xs font-mono tracking-wider text-[#3ddc84]">
+                  ANDROID COMPANION
+                </div>
+                <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
+                  android-companion
+                </h2>
+                <p className="text-[#a1a1aa] leading-relaxed text-lg">
+                  A local-first Kotlin companion app built specifically for <code className="text-[#7ceeff]">windows-companion</code>. Pair via Wi-Fi QR code and unlock instant LAN file transfers, real-time clipboard sync, notification mirroring, and a media remote.
+                </p>
+
+                {/* Interactive Android Feature List */}
+                <div className="space-y-2.5">
+                  {ANDROID_FEATURES.map((feat) => {
+                    const selected = feat.id === activeAndroidId;
+                    return (
+                      <button
+                        key={feat.id}
+                        type="button"
+                        onClick={() => setActiveAndroidId(feat.id)}
+                        className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between ${
+                          selected
+                            ? 'bg-[#00d9ff]/10 border-[#00d9ff]/50 text-white'
+                            : 'bg-[#07070c]/60 border-[#242436] text-[#a1a1aa] hover:border-[#00d9ff]/30 hover:text-white'
+                        }`}
+                      >
+                        <div>
+                          <div className="font-semibold text-sm">{feat.title}</div>
+                          <div className="text-xs opacity-80">{feat.subtitle}</div>
+                        </div>
+                        <span className={`text-xs font-mono ${selected ? 'text-[#00d9ff]' : 'text-[#52525b]'}`}>
+                          {selected ? 'Active →' : 'Inspect'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap gap-4 pt-2">
+                  <a
+                    href={ANDROID_RELEASES}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="download-btn"
+                  >
+                    Download Android APK
+                  </a>
+                  <a
+                    href={ANDROID_REPO}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="secondary-btn"
+                  >
+                    View Android Repo
+                  </a>
+                </div>
+              </div>
+
+              {/* Interactive Phone Preview */}
+              <div className="flex justify-center relative">
+                <div className="relative w-72 h-[520px] bg-[#07070c] border-[6px] border-[#242436] rounded-[3rem] shadow-2xl p-5 flex flex-col z-10">
+                  <div className="w-20 h-1.5 bg-[#242436] rounded-full mx-auto mb-5" />
+
+                  <div className="flex items-center justify-between text-[11px] font-mono text-[#a1a1aa] mb-4">
+                    <span>LAN • 5GHz</span>
+                    <span className="text-[#3ddc84]">● Connected</span>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-[#00d9ff]/15 to-[#8b5cf6]/10 border border-[#00d9ff]/30 mb-4">
+                    <div className="text-[10px] font-mono text-[#00d9ff] mb-1">
+                      {activeAndroid.badge}
+                    </div>
+                    <div className="text-base font-bold text-white">{activeAndroid.title}</div>
+                  </div>
+
+                  <div className="flex-1 bg-[#101018] rounded-2xl border border-[#242436] p-4 flex flex-col justify-between">
+                    <p className="text-xs text-[#a1a1aa] leading-relaxed">
+                      {activeAndroid.description}
+                    </p>
+                    <div className="space-y-2 pt-4">
+                      <div className="h-2 w-full bg-[#1a1a28] rounded-full overflow-hidden">
+                        <div className="h-full w-3/4 bg-gradient-to-r from-[#00d9ff] to-[#3ddc84] rounded-full" />
+                      </div>
+                      <div className="flex justify-between text-[10px] font-mono text-[#71717a]">
+                        <span>DESKTOP: KEVIN-PC</span>
+                        <span>LATENCY: 2ms</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 h-1 w-1/3 bg-[#242436] rounded-full mx-auto" />
+                </div>
+
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-[#00d9ff]/20 blur-[110px] rounded-full -z-0 animate-pulse-glow" />
+              </div>
+            </div>
           </div>
+        </div>
+      </section>
+
+      {/* System Architecture */}
+      <section id="architecture" className="py-28 px-6 bg-[#101018]/40 border-y border-[#242436]/60">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-16">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#00d9ff]">
+              Under the Hood
+            </span>
+            <h2 className="text-4xl md:text-5xl font-bold mt-2 mb-4 tracking-tight text-white">
+              System Architecture
+            </h2>
+            <p className="text-lg text-[#a1a1aa]">
+              Clean separation of concerns built for extensibility and reliability
+            </p>
+          </div>
+
           <div className="grid md:grid-cols-3 gap-8">
-            <div className="module-card p-10 rounded-2xl text-center group hover:bg-[#1a1a28]/50 transition-all duration-300">
-              <div className="text-5xl mb-6 group-hover:scale-110 transition-transform duration-300">⚙️</div>
-              <h3 className="text-xl font-semibold mb-4">System Tray Integration</h3>
+            <div className="module-card p-8 rounded-2xl text-center group">
+              <div className="feature-icon mx-auto mb-5 group-hover:scale-110 transition-transform">
+                <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
+                  <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold mb-3 text-white">System Tray Daemon</h3>
               <p className="text-sm text-[#a1a1aa] leading-7">
-                Native Windows system tray icon with context menu for quick access and app control. Starts on boot, exits cleanly.
+                Native Windows tray lifecycle with instant context menu, boot integration, and background hotkey listeners.
               </p>
             </div>
-            <div className="module-card p-10 rounded-2xl text-center group hover:bg-[#1a1a28]/50 transition-all duration-300">
-              <div className="text-5xl mb-6 group-hover:scale-110 transition-transform duration-300">🔌</div>
-              <h3 className="text-xl font-semibold mb-4">Signal-Slot Architecture</h3>
+
+            <div className="module-card p-8 rounded-2xl text-center group">
+              <div className="feature-icon mx-auto mb-5 group-hover:scale-110 transition-transform">
+                <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold mb-3 text-white">Qt Signal-Slot Bus</h3>
               <p className="text-sm text-[#a1a1aa] leading-7">
-                Qt's signal-slot mechanism enables clean module communication and event-driven behavior without tight coupling.
+                Event-driven communication between modules and LAN sockets without tight coupling or blocking the UI thread.
               </p>
             </div>
-            <div className="module-card p-10 rounded-2xl text-center group hover:bg-[#1a1a28]/50 transition-all duration-300">
-              <div className="text-5xl mb-6 group-hover:scale-110 transition-transform duration-300">📦</div>
-              <h3 className="text-xl font-semibold mb-4">Polymorphic Actions</h3>
+
+            <div className="module-card p-8 rounded-2xl text-center group">
+              <div className="feature-icon mx-auto mb-5 group-hover:scale-110 transition-transform">
+                <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold mb-3 text-white">Polymorphic Actions</h3>
               <p className="text-sm text-[#a1a1aa] leading-7">
-                Macro system uses polymorphic action classes for extensibility. Add new action types without modifying core logic.
+                Extensible macro action hierarchy—add new OS, browser, or AI-driven action types without altering core engine logic.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Download Section */}
-      <section id="download" className="py-32 px-6">
+      {/* Download & Repositories Section */}
+      <section id="download" className="py-28 px-6">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">Get Started</h2>
+          <span className="text-xs font-mono uppercase tracking-widest text-[#00d9ff]">
+            Open Source • MIT License
+          </span>
+          <h2 className="text-4xl md:text-5xl font-bold mt-2 mb-4 tracking-tight text-white">
+            Get Started
+          </h2>
           <p className="text-lg text-[#a1a1aa] mb-12 max-w-2xl mx-auto">
-            Download the desktop application for Windows or the companion app for Android. Both are free and open-source.
+            Download the latest releases for Windows and Android, or inspect the source code directly on GitHub.
           </p>
-          <div className="grid md:grid-cols-2 gap-8 mb-16">
-            <div className="module-card p-10 rounded-2xl border-2 hover:border-[#00d9ff] transition-all">
-              <h3 className="text-2xl font-bold mb-2">Desktop App</h3>
-              <p className="text-[#a1a1aa] text-sm mb-8">Windows 10/11 • 64-bit</p>
-              <a href="https://github.com/DoonMad/TowerToys/releases/download/v1.1.0/TowerToys-1.1.0-setup.exe" target="_blank" rel="noopener noreferrer" className="download-btn w-full justify-center text-lg py-4">
-                <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                  <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z" />
-                  <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z" />
-                </svg>
-                Download v1.1.0
-              </a>
+
+          <div className="grid md:grid-cols-2 gap-8 mb-12">
+            <div className="module-card p-9 rounded-2xl border-2 hover:border-[#00d9ff] text-left flex flex-col justify-between">
+              <div>
+                <div className="text-xs font-mono text-[#00d9ff] mb-2">WINDOWS 10 / 11 • 64-BIT</div>
+                <h3 className="text-2xl font-bold text-white mb-2">windows-companion</h3>
+                <p className="text-sm text-[#a1a1aa] mb-8">
+                  C++ &amp; Qt 6 desktop suite with Quick Launcher, AI macros, LAN share, clipboard sync, snap zones, text expander &amp; OCR.
+                </p>
+              </div>
+              <div className="space-y-3">
+                <a
+                  href={DESKTOP_RELEASES}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="download-btn w-full justify-center"
+                >
+                  View Windows Releases
+                </a>
+                <a
+                  href={DESKTOP_REPO}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="secondary-btn w-full justify-center"
+                >
+                  Kevin-47/windows-companion
+                </a>
+              </div>
             </div>
-            <div className="module-card p-10 rounded-2xl border-2 hover:border-[#0088cc] transition-all">
-              <h3 className="text-2xl font-bold mb-2">Mobile App</h3>
-              <p className="text-[#a1a1aa] text-sm mb-8">Android 8.0+ • APK</p>
-              <a href="https://github.com/DoonMad/TowerToys-Companion/releases/download/v1.0.0/app-debug.apk" target="_blank" rel="noopener noreferrer" className="download-btn w-full justify-center text-lg py-4 bg-gradient-to-br from-[#0088cc] to-[#005580] shadow-[#0088cc]/20">
-                <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                  <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z" />
-                  <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z" />
-                </svg>
-                Download APK
-              </a>
+
+            <div className="module-card p-9 rounded-2xl border-2 hover:border-[#3ddc84]/70 text-left flex flex-col justify-between">
+              <div>
+                <div className="text-xs font-mono text-[#3ddc84] mb-2">ANDROID 8.0+ • KOTLIN APK</div>
+                <h3 className="text-2xl font-bold text-white mb-2">android-companion</h3>
+                <p className="text-sm text-[#a1a1aa] mb-8">
+                  Local-first mobile companion with Wi-Fi QR pairing, LAN file transfers, clipboard sync, notification bridge &amp; media remote.
+                </p>
+              </div>
+              <div className="space-y-3">
+                <a
+                  href={ANDROID_RELEASES}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="download-btn w-full justify-center"
+                >
+                  View Android Releases
+                </a>
+                <a
+                  href={ANDROID_REPO}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="secondary-btn w-full justify-center"
+                >
+                  Kevin-47/android-companion
+                </a>
+              </div>
             </div>
-          </div>
-          <div className="flex flex-wrap justify-center gap-6">
-            <a href="https://github.com/DoonMad/TowerToys" target="_blank" rel="noopener noreferrer" className="secondary-btn px-8">
-              <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
-              </svg>
-              Desktop Repository
-            </a>
-            <a href="https://github.com/DoonMad/TowerToys-Companion" target="_blank" rel="noopener noreferrer" className="secondary-btn px-8">
-              <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
-              </svg>
-              Mobile Repository
-            </a>
           </div>
         </div>
       </section>
