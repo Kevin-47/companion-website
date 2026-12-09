@@ -1,0 +1,171 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #07070c;
+  --bg-secondary: #101018;
+  --bg-tertiary: #171724;
+  --accent-primary: #00d9ff;
+  --accent-secondary: #0088cc;
+  --accent-violet: #8b5cf6;
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --border-color: #242436;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: "Outfit", sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: rgba(0, 217, 255, 0.25);
+  color: #fff;
+}
+
+code,
+pre {
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27273a;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f5c;
+}
+
+/* Atmospheric Overlays */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.025;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.glow-effect {
+  position: fixed;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  filter: blur(140px);
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glow-1 {
+  background: var(--accent-primary);
+  top: -220px;
+  right: -120px;
+  animation: float 22s ease-in-out infinite;
+}
+
+.glow-2 {
+  background: var(--accent-violet);
+  bottom: -220px;
+  left: -120px;
+  animation: float 26s ease-in-out infinite reverse;
+}
+
+.grid-background {
+  background-image:
+    linear-gradient(to right, rgba(39, 39, 58, 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(39, 39, 58, 0.45) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 40%, transparent 100%);
+}
+
+.hero-gradient-text {
+  background: linear-gradient(135deg, #ffffff 0%, #7ceeff 50%, #00d9ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Interactive Surfaces */
+.module-card {
+  @apply bg-gradient-to-br from-[#101018]/90 to-[#171724]/80 border border-[#242436] backdrop-blur-md transition-all duration-300;
+}
+
+.module-card:hover {
+  @apply border-[#00d9ff]/50 shadow-[0_20px_50px_rgba(0,217,255,0.08)];
+}
+
+.glass-panel {
+  @apply bg-[#101018]/75 border border-[#242436] backdrop-blur-xl;
+}
+
+.tech-badge {
+  @apply bg-[#00d9ff]/10 border border-[#00d9ff]/25 text-[#7ceeff] transition-all duration-200;
+}
+
+.tech-badge:hover {
+  @apply bg-[#00d9ff]/20 border-[#00d9ff]/50 -translate-y-0.5;
+}
+
+.download-btn {
+  @apply bg-gradient-to-r from-[#00d9ff] to-[#0088cc] text-[#07070c] font-semibold px-7 py-3.5 rounded-xl no-underline inline-flex items-center gap-2.5 transition-all duration-300 border-none cursor-pointer shadow-[0_8px_25px_rgba(0,217,255,0.22)];
+}
+
+.download-btn:hover {
+  @apply -translate-y-0.5 shadow-[0_14px_35px_rgba(0,217,255,0.35)] brightness-110;
+}
+
+.secondary-btn {
+  @apply bg-[#101018]/80 text-[#f4f4f5] border border-[#242436] px-7 py-3.5 rounded-xl no-underline inline-flex items-center gap-2.5 transition-all duration-300 backdrop-blur-md;
+}
+
+.secondary-btn:hover {
+  @apply border-[#00d9ff]/60 bg-[#00d9ff]/10 -translate-y-0.5;
+}
+
+.feature-icon {
+  @apply w-12 h-12 bg-gradient-to-br from-[#00d9ff]/20 to-[#8b5cf6]/20 border border-[#242436] rounded-xl flex items-center justify-center text-[#00d9ff] text-xl font-semibold;
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3.5s ease-in-out infinite;
+}
+
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
