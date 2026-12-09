@@ -110,39 +110,46 @@ pre {
 
 /* Interactive Surfaces */
 .module-card {
-  @apply bg-gradient-to-br from-[#101018]/90 to-[#171724]/80 border border-[#242436] backdrop-blur-md transition-all duration-300;
+  @apply bg-gradient-to-br from-[#11111b]/95 to-[#181826]/85 border border-[#26263a] backdrop-blur-md transition-all duration-300;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0, 0, 0, 0.25);
 }
 
 .module-card:hover {
-  @apply border-[#00d9ff]/50 shadow-[0_20px_50px_rgba(0,217,255,0.08)];
+  @apply border-[#00d9ff]/50 -translate-y-0.5;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 22px 55px rgba(0, 217, 255, 0.09);
 }
 
 .glass-panel {
-  @apply bg-[#101018]/75 border border-[#242436] backdrop-blur-xl;
+  @apply bg-[#101019]/80 border border-[#26263a] backdrop-blur-xl;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .tech-badge {
   @apply bg-[#00d9ff]/10 border border-[#00d9ff]/25 text-[#7ceeff] transition-all duration-200;
+  box-shadow: inset 0 1px 0 rgba(0, 217, 255, 0.12);
 }
 
 .tech-badge:hover {
-  @apply bg-[#00d9ff]/20 border-[#00d9ff]/50 -translate-y-0.5;
+  @apply bg-[#00d9ff]/20 border-[#00d9ff]/60 -translate-y-0.5 shadow-[0_6px_20px_rgba(0,217,255,0.18)];
 }
 
 .download-btn {
-  @apply bg-gradient-to-r from-[#00d9ff] to-[#0088cc] text-[#07070c] font-semibold px-7 py-3.5 rounded-xl no-underline inline-flex items-center gap-2.5 transition-all duration-300 border-none cursor-pointer shadow-[0_8px_25px_rgba(0,217,255,0.22)];
+  @apply bg-gradient-to-r from-[#00d9ff] via-[#1cc8ff] to-[#0088cc] text-[#07070c] font-semibold px-7 py-3.5 rounded-xl no-underline inline-flex items-center gap-2.5 transition-all duration-300 border-none cursor-pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 25px rgba(0, 217, 255, 0.24);
 }
 
 .download-btn:hover {
-  @apply -translate-y-0.5 shadow-[0_14px_35px_rgba(0,217,255,0.35)] brightness-110;
+  @apply -translate-y-0.5 brightness-110;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 14px 36px rgba(0, 217, 255, 0.38);
 }
 
 .secondary-btn {
-  @apply bg-[#101018]/80 text-[#f4f4f5] border border-[#242436] px-7 py-3.5 rounded-xl no-underline inline-flex items-center gap-2.5 transition-all duration-300 backdrop-blur-md;
+  @apply bg-[#101019]/85 text-[#f4f4f5] border border-[#26263a] px-7 py-3.5 rounded-xl no-underline inline-flex items-center gap-2.5 transition-all duration-300 backdrop-blur-md;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .secondary-btn:hover {
-  @apply border-[#00d9ff]/60 bg-[#00d9ff]/10 -translate-y-0.5;
+  @apply border-[#00d9ff]/60 bg-[#00d9ff]/10 -translate-y-0.5 shadow-[0_10px_28px_rgba(0,217,255,0.12)];
 }
 
 .feature-icon {

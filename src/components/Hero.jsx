@@ -89,9 +89,10 @@ export default function Hero() {
               {metrics.map((m) => (
                 <div
                   key={m.label}
-                  className="glass-panel rounded-xl px-4 py-4 text-center hover:border-[#00d9ff]/40 transition-colors"
+                  className="glass-panel rounded-2xl px-4 py-5 text-center relative overflow-hidden group hover:border-[#00d9ff]/40 transition-all duration-300"
                 >
-                  <div className="text-2xl sm:text-3xl font-bold font-mono text-white">
+                  <div className="absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#00d9ff]/50 to-transparent opacity-60 group-hover:opacity-100 transition-opacity" />
+                  <div className="text-2xl sm:text-3xl font-bold font-mono text-white tracking-tight">
                     {m.value}
                   </div>
                   <div className="text-xs sm:text-sm text-[#a1a1aa] mt-1">{m.label}</div>
@@ -103,29 +104,32 @@ export default function Hero() {
             <div className="pt-10 animate-fade-in-up delay-500 relative">
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-[#00d9ff]/20 blur-[130px] rounded-full -z-10" />
 
-              <div className="rounded-2xl border border-[#242436] bg-[#0b0b12]/95 shadow-[0_30px_90px_rgba(0,0,0,0.65)] overflow-hidden mx-auto max-w-5xl">
-                {/* Window Chrome */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-[#242436] bg-[#101018]/90">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-[#ff5f56]/80" />
-                    <span className="w-3 h-3 rounded-full bg-[#ffbd2e]/80" />
-                    <span className="w-3 h-3 rounded-full bg-[#27c93f]/80" />
+              <div className="p-[1px] rounded-2xl bg-gradient-to-b from-[#00d9ff]/35 via-[#26263a] to-[#26263a]/30 mx-auto max-w-5xl shadow-[0_35px_100px_rgba(0,0,0,0.75)]">
+                <div className="rounded-2xl bg-[#0b0b12]/95 overflow-hidden">
+                  {/* Window Chrome */}
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-[#242436] bg-[#101018]/90">
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-full bg-[#ff5f56]/85" />
+                      <span className="w-3 h-3 rounded-full bg-[#ffbd2e]/85" />
+                      <span className="w-3 h-3 rounded-full bg-[#27c93f]/85" />
+                    </div>
+                    <div className="text-xs font-mono text-[#a1a1aa] flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#3ddc84]" />
+                      windows-companion — System Tray Suite
+                    </div>
+                    <div className="text-[11px] font-mono text-[#00d9ff] px-2.5 py-0.5 rounded-full bg-[#00d9ff]/10 border border-[#00d9ff]/25">
+                      Qt 6 Native
+                    </div>
                   </div>
-                  <div className="text-xs font-mono text-[#a1a1aa]">
-                    windows-companion — System Tray Suite
-                  </div>
-                  <div className="text-[11px] font-mono text-[#00d9ff] px-2 py-0.5 rounded bg-[#00d9ff]/10 border border-[#00d9ff]/20">
-                    Qt 6 Native
-                  </div>
-                </div>
 
-                <div className="p-2 bg-[#07070c]">
-                  <img
-                    src="/screenshot-hero.png"
-                    alt="Windows Companion Desktop Interface"
-                    className="w-full h-auto rounded-lg border border-[#1a1a28]"
-                    style={{ maxHeight: '580px', objectFit: 'cover', objectPosition: 'top' }}
-                  />
+                  <div className="p-2 sm:p-3 bg-[#07070c]">
+                    <img
+                      src="/screenshot-hero.png"
+                      alt="Windows Companion Desktop Interface"
+                      className="w-full h-auto rounded-xl border border-[#1a1a28]"
+                      style={{ maxHeight: '600px', objectFit: 'cover', objectPosition: 'top' }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>

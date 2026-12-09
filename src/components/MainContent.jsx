@@ -357,34 +357,44 @@ export default function MainContent() {
 
           {/* Visual Screenshots: Macro Manager & LAN File Share */}
           <div className="grid md:grid-cols-2 gap-8">
-            <div className="module-card p-6 sm:p-8 rounded-2xl space-y-5">
-              <div>
-                <h3 className="text-2xl font-bold text-white">Macro Manager</h3>
-                <p className="text-sm text-[#a1a1aa] mt-1">
-                  Chain apps, URLs, folders, and live keystrokes into single-hotkey workflows.
-                </p>
+            <div className="module-card p-6 sm:p-8 rounded-2xl space-y-5 group">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#00d9ff]">
+                    Automation
+                  </span>
+                  <h3 className="text-2xl font-bold text-white mt-0.5">Macro Manager</h3>
+                  <p className="text-sm text-[#a1a1aa] mt-1">
+                    Chain apps, URLs, folders, and live keystrokes into single-hotkey workflows.
+                  </p>
+                </div>
               </div>
-              <div className="rounded-xl border border-[#242436] bg-[#07070c] p-1.5 overflow-hidden">
+              <div className="rounded-xl border border-[#26263a] bg-[#07070c] p-2 overflow-hidden shadow-inner">
                 <img
                   src="/screenshot-macro.png"
                   alt="Macro Manager Interface"
-                  className="w-full h-auto rounded-lg"
+                  className="w-full h-auto rounded-lg transition-transform duration-500 group-hover:scale-[1.02]"
                 />
               </div>
             </div>
 
-            <div className="module-card p-6 sm:p-8 rounded-2xl space-y-5">
-              <div>
-                <h3 className="text-2xl font-bold text-white">LAN File Share</h3>
-                <p className="text-sm text-[#a1a1aa] mt-1">
-                  Peer-to-peer transfers over local Wi-Fi or hotspot with zero cloud intermediaries.
-                </p>
+            <div className="module-card p-6 sm:p-8 rounded-2xl space-y-5 group">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#3ddc84]">
+                    Peer-to-Peer
+                  </span>
+                  <h3 className="text-2xl font-bold text-white mt-0.5">LAN File Share</h3>
+                  <p className="text-sm text-[#a1a1aa] mt-1">
+                    Peer-to-peer transfers over local Wi-Fi or hotspot with zero cloud intermediaries.
+                  </p>
+                </div>
               </div>
-              <div className="rounded-xl border border-[#242436] bg-[#07070c] p-1.5 overflow-hidden">
+              <div className="rounded-xl border border-[#26263a] bg-[#07070c] p-2 overflow-hidden shadow-inner">
                 <img
                   src="/screenshot-fileshare.png"
                   alt="LAN File Share Interface"
-                  className="w-full h-auto rounded-lg"
+                  className="w-full h-auto rounded-lg transition-transform duration-500 group-hover:scale-[1.02]"
                 />
               </div>
             </div>
@@ -457,8 +467,10 @@ export default function MainContent() {
 
               {/* Interactive Phone Preview */}
               <div className="flex justify-center relative">
-                <div className="relative w-72 h-[520px] bg-[#07070c] border-[6px] border-[#242436] rounded-[3rem] shadow-2xl p-5 flex flex-col z-10">
-                  <div className="w-20 h-1.5 bg-[#242436] rounded-full mx-auto mb-5" />
+                <div className="relative w-72 h-[520px] bg-gradient-to-b from-[#0c0c14] to-[#07070c] border-[6px] border-[#26263a] rounded-[3rem] shadow-[0_30px_70px_rgba(0,0,0,0.65)] p-5 flex flex-col z-10">
+                  <div className="w-24 h-4 bg-[#14141f] border border-[#26263a] rounded-full mx-auto mb-5 flex items-center justify-end px-2">
+                    <span className="w-2 h-2 rounded-full bg-[#00d9ff]/40" />
+                  </div>
 
                   <div className="flex items-center justify-between text-[11px] font-mono text-[#a1a1aa] mb-4">
                     <span>LAN • 5GHz</span>
