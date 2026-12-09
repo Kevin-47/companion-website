@@ -1,4 +1,36 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+
+function Reveal({ children, className = '' }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.unobserve(el);
+        }
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-700 ease-out ${
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
 
 const DESKTOP_REPO = 'https://github.com/Kevin-47/windows-companion';
 const DESKTOP_RELEASES = 'https://github.com/Kevin-47/windows-companion/releases';
@@ -161,9 +193,9 @@ export default function MainContent() {
     <>
       {/* Design Philosophy */}
       <section id="features" className="py-28 px-6">
-        <div className="max-w-7xl mx-auto">
+        <Reveal className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#00d9ff]">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#38bdf8]">
               Core Principles
             </span>
             <h2 className="text-4xl md:text-5xl font-bold mt-2 mb-4 tracking-tight text-white">
@@ -227,14 +259,14 @@ export default function MainContent() {
               </p>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* Interactive Productivity Modules Explorer */}
-      <section id="modules" className="py-28 px-6 bg-[#101018]/40 border-y border-[#242436]/60">
-        <div className="max-w-6xl mx-auto space-y-16">
+      <section id="modules" className="py-28 px-6 bg-[#0c0e17]/50 border-y border-[#23263a]/70">
+        <Reveal className="max-w-6xl mx-auto space-y-16">
           <div className="text-center">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#00d9ff]">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#818cf8]">
               7 Integrated Utilities
             </span>
             <h2 className="text-4xl md:text-5xl font-bold mt-2 mb-4 tracking-tight text-white">
@@ -247,7 +279,7 @@ export default function MainContent() {
 
           {/* Interactive Module Selector */}
           <div className="module-card rounded-3xl p-6 sm:p-10">
-            <div className="flex flex-wrap gap-2.5 pb-8 border-b border-[#242436]">
+            <div className="flex flex-wrap gap-2.5 pb-8 border-b border-[#23263a]">
               {DESKTOP_MODULES.map((mod) => {
                 const isActive = mod.id === activeModuleId;
                 return (
@@ -255,10 +287,10 @@ export default function MainContent() {
                     key={mod.id}
                     type="button"
                     onClick={() => setActiveModuleId(mod.id)}
-                    className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+                    className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
                       isActive
-                        ? 'bg-[#00d9ff] text-[#07070c] font-semibold shadow-[0_0_20px_rgba(0,217,255,0.3)]'
-                        : 'bg-[#0b0b12] text-[#a1a1aa] border border-[#242436] hover:border-[#00d9ff]/40 hover:text-white'
+                        ? 'bg-gradient-to-r from-[#38bdf8] to-[#6366f1] text-white font-semibold shadow-[0_6px_22px_rgba(99,102,241,0.35)] scale-[1.02]'
+                        : 'bg-[#070911] text-[#a1a1aa] border border-[#23263a] hover:border-[#6366f1]/50 hover:text-white'
                     }`}
                   >
                     {mod.name}
@@ -267,9 +299,9 @@ export default function MainContent() {
               })}
             </div>
 
-            <div className="grid md:grid-cols-5 gap-8 pt-8 items-center">
+            <div key={activeModule.id} className="grid md:grid-cols-5 gap-8 pt-8 items-center animate-tab-enter">
               <div className="md:col-span-3 space-y-4">
-                <span className="inline-block px-3 py-1 rounded-full text-xs font-mono bg-[#00d9ff]/10 text-[#00d9ff] border border-[#00d9ff]/25">
+                <span className="inline-block px-3 py-1 rounded-full text-xs font-mono bg-[#6366f1]/15 text-[#a5b4fc] border border-[#6366f1]/30">
                   {activeModule.tag}
                 </span>
                 <h3 className="text-3xl font-bold text-white">{activeModule.name}</h3>
@@ -279,16 +311,16 @@ export default function MainContent() {
                 </p>
               </div>
 
-              <div className="md:col-span-2 bg-[#07070c] rounded-2xl border border-[#242436] p-6 space-y-3">
+              <div className="md:col-span-2 bg-[#070911] rounded-2xl border border-[#23263a] p-6 space-y-3">
                 <div className="text-xs font-mono uppercase tracking-wider text-[#a1a1aa] mb-2">
                   Module Highlights
                 </div>
                 {activeModule.highlights.map((item) => (
                   <div
                     key={item}
-                    className="flex items-center gap-3 p-3 rounded-xl bg-[#101018] border border-[#242436]/80 text-sm text-[#e4e4e7]"
+                    className="flex items-center gap-3 p-3 rounded-xl bg-[#0c0e17] border border-[#23263a]/90 text-sm text-[#e4e4e7] hover:border-[#38bdf8]/40 transition-colors"
                   >
-                    <span className="w-2 h-2 rounded-full bg-[#00d9ff] shrink-0" />
+                    <span className="w-2 h-2 rounded-full bg-[#10b981] shrink-0" />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -297,10 +329,10 @@ export default function MainContent() {
           </div>
 
           {/* Interactive AI & Live Macro Spotlight */}
-          <div className="module-card p-8 sm:p-10 rounded-3xl border border-[#00d9ff]/30 bg-gradient-to-br from-[#00d9ff]/5 via-transparent to-[#8b5cf6]/5 relative overflow-hidden">
+          <div className="module-card p-8 sm:p-10 rounded-3xl border border-[#6366f1]/35 bg-gradient-to-br from-[#6366f1]/10 via-transparent to-[#10b981]/5 relative overflow-hidden">
             <div className="grid md:grid-cols-2 gap-10 items-center">
               <div className="space-y-6">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00d9ff]/10 border border-[#00d9ff]/30 text-xs font-mono text-[#00d9ff]">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6366f1]/15 border border-[#6366f1]/35 text-xs font-mono text-[#a5b4fc]">
                   AI &amp; LIVE MACROS
                 </div>
                 <h3 className="text-3xl font-bold text-white">
@@ -319,10 +351,10 @@ export default function MainContent() {
                         key={preset.id}
                         type="button"
                         onClick={() => setActivePresetId(preset.id)}
-                        className={`px-3.5 py-2 rounded-lg text-xs font-mono transition-all ${
+                        className={`px-3.5 py-2 rounded-lg text-xs font-mono transition-all duration-200 ${
                           preset.id === activePresetId
-                            ? 'bg-[#00d9ff]/20 text-[#7ceeff] border border-[#00d9ff]/60'
-                            : 'bg-[#07070c] text-[#a1a1aa] border border-[#242436] hover:text-white'
+                            ? 'bg-[#6366f1]/25 text-[#c7d2fe] border border-[#6366f1]/70 shadow-[0_0_16px_rgba(99,102,241,0.25)]'
+                            : 'bg-[#070911] text-[#a1a1aa] border border-[#23263a] hover:text-white hover:border-[#38bdf8]/40'
                         }`}
                       >
                         {preset.label}
@@ -332,9 +364,9 @@ export default function MainContent() {
                 </div>
               </div>
 
-              <div className="bg-[#07070c] rounded-2xl border border-[#242436] p-6 shadow-2xl">
-                <div className="flex items-center gap-3 mb-4 pb-4 border-b border-[#242436]">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#00d9ff] to-[#8b5cf6] flex items-center justify-center text-[#07070c] font-bold text-xs">
+              <div key={activePreset.id} className="bg-[#070911] rounded-2xl border border-[#23263a] p-6 shadow-2xl animate-tab-enter">
+                <div className="flex items-center gap-3 mb-4 pb-4 border-b border-[#23263a]">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#38bdf8] via-[#6366f1] to-[#10b981] flex items-center justify-center text-white font-bold text-xs">
                     KG
                   </div>
                   <div className="text-sm text-[#e4e4e7] italic">{activePreset.prompt}</div>
@@ -342,12 +374,12 @@ export default function MainContent() {
                 <div className="space-y-2.5 font-mono text-xs">
                   <div className="text-[#a1a1aa]">Compiling automation pipeline...</div>
                   {activePreset.steps.map((step) => (
-                    <div key={step} className="text-[#c3e88d] flex items-center gap-2">
-                      <span className="text-[#00d9ff]">✓</span>
+                    <div key={step} className="text-[#6ee7b7] flex items-center gap-2">
+                      <span className="text-[#38bdf8]">✓</span>
                       <span>{step}</span>
                     </div>
                   ))}
-                  <div className="mt-4 pt-3 border-t border-[#242436] text-[#00d9ff] font-semibold">
+                  <div className="mt-4 pt-3 border-t border-[#23263a] text-[#7dd3fc] font-semibold">
                     ⚡ {activePreset.status}
                   </div>
                 </div>
@@ -399,23 +431,23 @@ export default function MainContent() {
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* Android Companion Section */}
       <section id="companion" className="py-28 px-6">
-        <div className="max-w-6xl mx-auto">
+        <Reveal className="max-w-6xl mx-auto">
           <div className="module-card p-8 sm:p-12 rounded-3xl overflow-hidden relative">
             <div className="grid lg:grid-cols-2 gap-12 items-center relative z-10">
               <div className="space-y-6">
-                <div className="inline-block px-3 py-1 bg-[#3ddc84]/10 border border-[#3ddc84]/30 rounded-full text-xs font-mono tracking-wider text-[#3ddc84]">
+                <div className="inline-block px-3 py-1 bg-[#10b981]/10 border border-[#10b981]/30 rounded-full text-xs font-mono tracking-wider text-[#34d399]">
                   ANDROID COMPANION
                 </div>
                 <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
                   android-companion
                 </h2>
                 <p className="text-[#a1a1aa] leading-relaxed text-lg">
-                  A local-first Kotlin companion app built specifically for <code className="text-[#7ceeff]">windows-companion</code>. Pair via Wi-Fi QR code and unlock instant LAN file transfers, real-time clipboard sync, notification mirroring, and a media remote.
+                  A local-first Kotlin companion app built specifically for <code className="text-[#7dd3fc]">windows-companion</code>. Pair via Wi-Fi QR code and unlock instant LAN file transfers, real-time clipboard sync, notification mirroring, and a media remote.
                 </p>
 
                 {/* Interactive Android Feature List */}
@@ -427,17 +459,17 @@ export default function MainContent() {
                         key={feat.id}
                         type="button"
                         onClick={() => setActiveAndroidId(feat.id)}
-                        className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between ${
+                        className={`w-full text-left p-3.5 rounded-xl border transition-all duration-200 flex items-center justify-between ${
                           selected
-                            ? 'bg-[#00d9ff]/10 border-[#00d9ff]/50 text-white'
-                            : 'bg-[#07070c]/60 border-[#242436] text-[#a1a1aa] hover:border-[#00d9ff]/30 hover:text-white'
+                            ? 'bg-gradient-to-r from-[#10b981]/15 to-[#6366f1]/10 border-[#10b981]/60 text-white shadow-[0_4px_20px_rgba(16,185,129,0.12)]'
+                            : 'bg-[#070911]/70 border-[#23263a] text-[#a1a1aa] hover:border-[#6366f1]/40 hover:text-white'
                         }`}
                       >
                         <div>
                           <div className="font-semibold text-sm">{feat.title}</div>
                           <div className="text-xs opacity-80">{feat.subtitle}</div>
                         </div>
-                        <span className={`text-xs font-mono ${selected ? 'text-[#00d9ff]' : 'text-[#52525b]'}`}>
+                        <span className={`text-xs font-mono ${selected ? 'text-[#34d399]' : 'text-[#52525b]'}`}>
                           {selected ? 'Active →' : 'Inspect'}
                         </span>
                       </button>
@@ -467,53 +499,55 @@ export default function MainContent() {
 
               {/* Interactive Phone Preview */}
               <div className="flex justify-center relative">
-                <div className="relative w-72 h-[520px] bg-gradient-to-b from-[#0c0c14] to-[#07070c] border-[6px] border-[#26263a] rounded-[3rem] shadow-[0_30px_70px_rgba(0,0,0,0.65)] p-5 flex flex-col z-10">
-                  <div className="w-24 h-4 bg-[#14141f] border border-[#26263a] rounded-full mx-auto mb-5 flex items-center justify-end px-2">
-                    <span className="w-2 h-2 rounded-full bg-[#00d9ff]/40" />
+                <div className="relative w-72 h-[520px] bg-gradient-to-b from-[#0d101c] to-[#070911] border-[6px] border-[#262a40] rounded-[3rem] shadow-[0_30px_70px_rgba(0,0,0,0.65)] p-5 flex flex-col z-10 animate-float-slow">
+                  <div className="w-24 h-4 bg-[#141726] border border-[#262a40] rounded-full mx-auto mb-5 flex items-center justify-end px-2">
+                    <span className="w-2 h-2 rounded-full bg-[#38bdf8]/50" />
                   </div>
 
                   <div className="flex items-center justify-between text-[11px] font-mono text-[#a1a1aa] mb-4">
                     <span>LAN • 5GHz</span>
-                    <span className="text-[#3ddc84]">● Connected</span>
+                    <span className="text-[#34d399]">● Connected</span>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-gradient-to-br from-[#00d9ff]/15 to-[#8b5cf6]/10 border border-[#00d9ff]/30 mb-4">
-                    <div className="text-[10px] font-mono text-[#00d9ff] mb-1">
-                      {activeAndroid.badge}
-                    </div>
-                    <div className="text-base font-bold text-white">{activeAndroid.title}</div>
-                  </div>
-
-                  <div className="flex-1 bg-[#101018] rounded-2xl border border-[#242436] p-4 flex flex-col justify-between">
-                    <p className="text-xs text-[#a1a1aa] leading-relaxed">
-                      {activeAndroid.description}
-                    </p>
-                    <div className="space-y-2 pt-4">
-                      <div className="h-2 w-full bg-[#1a1a28] rounded-full overflow-hidden">
-                        <div className="h-full w-3/4 bg-gradient-to-r from-[#00d9ff] to-[#3ddc84] rounded-full" />
+                  <div key={activeAndroid.id} className="flex-1 flex flex-col animate-tab-enter">
+                    <div className="p-4 rounded-2xl bg-gradient-to-br from-[#10b981]/15 via-[#38bdf8]/10 to-[#6366f1]/15 border border-[#10b981]/35 mb-4">
+                      <div className="text-[10px] font-mono text-[#34d399] mb-1">
+                        {activeAndroid.badge}
                       </div>
-                      <div className="flex justify-between text-[10px] font-mono text-[#71717a]">
-                        <span>DESKTOP: KEVIN-PC</span>
-                        <span>LATENCY: 2ms</span>
+                      <div className="text-base font-bold text-white">{activeAndroid.title}</div>
+                    </div>
+
+                    <div className="flex-1 bg-[#0c0e17] rounded-2xl border border-[#23263a] p-4 flex flex-col justify-between">
+                      <p className="text-xs text-[#a1a1aa] leading-relaxed">
+                        {activeAndroid.description}
+                      </p>
+                      <div className="space-y-2 pt-4">
+                        <div className="h-2 w-full bg-[#161a2b] rounded-full overflow-hidden">
+                          <div className="h-full w-3/4 bg-gradient-to-r from-[#38bdf8] via-[#6366f1] to-[#10b981] rounded-full" />
+                        </div>
+                        <div className="flex justify-between text-[10px] font-mono text-[#71717a]">
+                          <span>DESKTOP: KEVIN-PC</span>
+                          <span>LATENCY: 2ms</span>
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-5 h-1 w-1/3 bg-[#242436] rounded-full mx-auto" />
+                  <div className="mt-5 h-1 w-1/3 bg-[#262a40] rounded-full mx-auto" />
                 </div>
 
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-[#00d9ff]/20 blur-[110px] rounded-full -z-0 animate-pulse-glow" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-gradient-to-tr from-[#10b981]/25 to-[#6366f1]/25 blur-[110px] rounded-full -z-0 animate-pulse-glow" />
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* System Architecture */}
-      <section id="architecture" className="py-28 px-6 bg-[#101018]/40 border-y border-[#242436]/60">
-        <div className="max-w-6xl mx-auto">
+      <section id="architecture" className="py-28 px-6 bg-[#0c0e17]/50 border-y border-[#23263a]/70">
+        <Reveal className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#00d9ff]">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#38bdf8]">
               Under the Hood
             </span>
             <h2 className="text-4xl md:text-5xl font-bold mt-2 mb-4 tracking-tight text-white">
@@ -564,13 +598,13 @@ export default function MainContent() {
               </p>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* Download & Repositories Section */}
       <section id="download" className="py-28 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <span className="text-xs font-mono uppercase tracking-widest text-[#00d9ff]">
+        <Reveal className="max-w-4xl mx-auto text-center">
+          <span className="text-xs font-mono uppercase tracking-widest text-[#10b981]">
             Open Source • MIT License
           </span>
           <h2 className="text-4xl md:text-5xl font-bold mt-2 mb-4 tracking-tight text-white">
@@ -637,7 +671,7 @@ export default function MainContent() {
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
     </>
   );
