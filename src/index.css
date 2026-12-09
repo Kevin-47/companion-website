@@ -5,15 +5,15 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: #07070c;
-  --bg-secondary: #101018;
-  --bg-tertiary: #171724;
-  --accent-primary: #00d9ff;
-  --accent-secondary: #0088cc;
-  --accent-violet: #8b5cf6;
+  --bg-primary: #05060b;
+  --bg-secondary: #0c0e17;
+  --bg-tertiary: #141726;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #6366f1;
+  --accent-emerald: #10b981;
   --text-primary: #f4f4f5;
   --text-secondary: #a1a1aa;
-  --border-color: #242436;
+  --border-color: #23263a;
 }
 
 body {
@@ -30,7 +30,7 @@ html {
 }
 
 ::selection {
-  background: rgba(0, 217, 255, 0.25);
+  background: rgba(99, 102, 241, 0.35);
   color: #fff;
 }
 
@@ -49,12 +49,12 @@ pre {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27273a;
+  background: #262a40;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f5c;
+  background: #3d4366;
 }
 
 /* Atmospheric Overlays */
@@ -69,101 +69,103 @@ pre {
 
 .glow-effect {
   position: fixed;
-  width: 560px;
-  height: 560px;
+  width: 620px;
+  height: 620px;
   border-radius: 50%;
-  filter: blur(140px);
-  opacity: 0.12;
+  filter: blur(150px);
+  opacity: 0.14;
   pointer-events: none;
   z-index: 0;
 }
 
 .glow-1 {
-  background: var(--accent-primary);
-  top: -220px;
-  right: -120px;
+  background: radial-gradient(circle, #6366f1 0%, #38bdf8 70%);
+  top: -240px;
+  right: -140px;
   animation: float 22s ease-in-out infinite;
 }
 
 .glow-2 {
-  background: var(--accent-violet);
-  bottom: -220px;
-  left: -120px;
+  background: radial-gradient(circle, #10b981 0%, #38bdf8 70%);
+  bottom: -240px;
+  left: -140px;
   animation: float 26s ease-in-out infinite reverse;
 }
 
 .grid-background {
   background-image:
-    linear-gradient(to right, rgba(39, 39, 58, 0.45) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(39, 39, 58, 0.45) 1px, transparent 1px);
+    linear-gradient(to right, rgba(99, 102, 241, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.12) 1px, transparent 1px);
   background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 40%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
 }
 
 .hero-gradient-text {
-  background: linear-gradient(135deg, #ffffff 0%, #7ceeff 50%, #00d9ff 100%);
+  background: linear-gradient(125deg, #ffffff 0%, #7dd3fc 42%, #818cf8 76%, #34d399 100%);
+  background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  animation: shimmer 7s linear infinite;
 }
 
 /* Interactive Surfaces */
 .module-card {
-  @apply bg-gradient-to-br from-[#11111b]/95 to-[#181826]/85 border border-[#26263a] backdrop-blur-md transition-all duration-300;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0, 0, 0, 0.25);
+  @apply bg-gradient-to-br from-[#0d101c]/95 to-[#131728]/85 border border-[#23263a] backdrop-blur-md transition-all duration-300;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 36px rgba(0, 0, 0, 0.35);
 }
 
 .module-card:hover {
-  @apply border-[#00d9ff]/50 -translate-y-0.5;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 22px 55px rgba(0, 217, 255, 0.09);
+  @apply border-[#6366f1]/55 -translate-y-1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 24px 60px rgba(99, 102, 241, 0.14);
 }
 
 .glass-panel {
-  @apply bg-[#101019]/80 border border-[#26263a] backdrop-blur-xl;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  @apply bg-[#0d101c]/80 border border-[#23263a] backdrop-blur-xl;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .tech-badge {
-  @apply bg-[#00d9ff]/10 border border-[#00d9ff]/25 text-[#7ceeff] transition-all duration-200;
-  box-shadow: inset 0 1px 0 rgba(0, 217, 255, 0.12);
+  @apply bg-[#6366f1]/10 border border-[#6366f1]/30 text-[#c7d2fe] transition-all duration-200;
+  box-shadow: inset 0 1px 0 rgba(129, 140, 248, 0.18);
 }
 
 .tech-badge:hover {
-  @apply bg-[#00d9ff]/20 border-[#00d9ff]/60 -translate-y-0.5 shadow-[0_6px_20px_rgba(0,217,255,0.18)];
+  @apply bg-[#6366f1]/20 border-[#38bdf8]/60 text-white -translate-y-0.5 shadow-[0_8px_24px_rgba(99,102,241,0.22)];
 }
 
 .download-btn {
-  @apply bg-gradient-to-r from-[#00d9ff] via-[#1cc8ff] to-[#0088cc] text-[#07070c] font-semibold px-7 py-3.5 rounded-xl no-underline inline-flex items-center gap-2.5 transition-all duration-300 border-none cursor-pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 25px rgba(0, 217, 255, 0.24);
+  @apply bg-gradient-to-r from-[#38bdf8] via-[#6366f1] to-[#10b981] bg-[length:200%_100%] bg-left text-white font-semibold px-7 py-3.5 rounded-xl no-underline inline-flex items-center gap-2.5 transition-all duration-500 border-none cursor-pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 28px rgba(99, 102, 241, 0.3);
 }
 
 .download-btn:hover {
-  @apply -translate-y-0.5 brightness-110;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 14px 36px rgba(0, 217, 255, 0.38);
+  @apply -translate-y-0.5 bg-right;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 16px 40px rgba(56, 189, 248, 0.35);
 }
 
 .secondary-btn {
-  @apply bg-[#101019]/85 text-[#f4f4f5] border border-[#26263a] px-7 py-3.5 rounded-xl no-underline inline-flex items-center gap-2.5 transition-all duration-300 backdrop-blur-md;
+  @apply bg-[#0d101c]/85 text-[#f4f4f5] border border-[#23263a] px-7 py-3.5 rounded-xl no-underline inline-flex items-center gap-2.5 transition-all duration-300 backdrop-blur-md;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .secondary-btn:hover {
-  @apply border-[#00d9ff]/60 bg-[#00d9ff]/10 -translate-y-0.5 shadow-[0_10px_28px_rgba(0,217,255,0.12)];
+  @apply border-[#38bdf8]/60 bg-[#6366f1]/15 -translate-y-0.5 shadow-[0_12px_30px_rgba(99,102,241,0.16)];
 }
 
 .feature-icon {
-  @apply w-12 h-12 bg-gradient-to-br from-[#00d9ff]/20 to-[#8b5cf6]/20 border border-[#242436] rounded-xl flex items-center justify-center text-[#00d9ff] text-xl font-semibold;
+  @apply w-12 h-12 bg-gradient-to-br from-[#6366f1]/25 via-[#38bdf8]/20 to-[#10b981]/20 border border-[#2d324d] rounded-xl flex items-center justify-center text-[#7dd3fc] text-xl font-semibold transition-all duration-300;
 }
 
 @keyframes pulse-glow {
   0%, 100% {
-    opacity: 0.4;
+    opacity: 0.45;
     transform: scale(1);
   }
   50% {
-    opacity: 0.85;
-    transform: scale(1.06);
+    opacity: 0.9;
+    transform: scale(1.07);
   }
 }
 

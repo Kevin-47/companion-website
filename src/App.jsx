@@ -49,7 +49,7 @@ function App() {
       {/* Scroll Progress Bar */}
       <div className="fixed top-0 left-0 right-0 h-[2px] z-[60] bg-transparent pointer-events-none">
         <div
-          className="h-full bg-gradient-to-r from-[#00d9ff] via-[#38bdf8] to-[#8b5cf6] transition-[width] duration-100"
+          className="h-full bg-gradient-to-r from-[#38bdf8] via-[#6366f1] to-[#10b981] transition-[width] duration-100"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
@@ -58,7 +58,7 @@ function App() {
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'bg-[#07070c]/85 backdrop-blur-xl shadow-lg shadow-black/30 border-b border-[#242436]/80'
+            ? 'bg-[#05060b]/85 backdrop-blur-xl shadow-lg shadow-black/40 border-b border-[#23263a]/80'
             : 'bg-transparent py-2'
         }`}
       >
@@ -85,7 +85,7 @@ function App() {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium text-[#a1a1aa] hover:text-[#00d9ff] transition-colors"
+                className="text-sm font-medium text-[#a1a1aa] hover:text-[#7dd3fc] transition-colors"
               >
                 {link.label}
               </a>
@@ -94,7 +94,7 @@ function App() {
               href={DESKTOP_REPO}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#101018] border border-[#242436] hover:border-[#00d9ff]/60 text-sm font-medium text-white transition-all hover:bg-[#00d9ff]/10"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0c0e17] border border-[#23263a] hover:border-[#6366f1]/70 text-sm font-medium text-white transition-all hover:bg-[#6366f1]/15"
             >
               <GitHubIcon size={15} />
               <span>GitHub</span>
@@ -164,7 +164,7 @@ function App() {
       </main>
 
       {/* Footer */}
-      <footer className="py-16 px-6 border-t border-[#242436]/80 bg-[#07070c] relative z-10">
+      <footer className="py-16 px-6 border-t border-[#23263a]/80 bg-[#05060b] relative z-10">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
             <div className="flex flex-col gap-2">

@@ -29,8 +29,8 @@ export default function Hero() {
 
         <div className="max-w-6xl mx-auto relative z-10">
           <div className="text-center space-y-8">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#101018]/90 border border-[#00d9ff]/30 rounded-full text-xs sm:text-sm font-medium text-[#7ceeff] backdrop-blur-md animate-fade-in-up shadow-[0_0_25px_rgba(0,217,255,0.12)]">
-              <span className="w-2 h-2 rounded-full bg-[#00d9ff] animate-pulse" />
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 bg-[#0c0e17]/90 border border-[#6366f1]/35 rounded-full text-xs sm:text-sm font-medium text-[#c7d2fe] backdrop-blur-md animate-fade-in-up shadow-[0_0_28px_rgba(99,102,241,0.18)]">
+              <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
               <span>Modular • Local-First • C++ &amp; Qt 6 + Android</span>
             </div>
 
@@ -89,9 +89,9 @@ export default function Hero() {
               {metrics.map((m) => (
                 <div
                   key={m.label}
-                  className="glass-panel rounded-2xl px-4 py-5 text-center relative overflow-hidden group hover:border-[#00d9ff]/40 transition-all duration-300"
+                  className="glass-panel rounded-2xl px-4 py-5 text-center relative overflow-hidden group hover:border-[#6366f1]/50 hover:-translate-y-0.5 transition-all duration-300"
                 >
-                  <div className="absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#00d9ff]/50 to-transparent opacity-60 group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#38bdf8]/60 to-transparent opacity-60 group-hover:opacity-100 transition-opacity" />
                   <div className="text-2xl sm:text-3xl font-bold font-mono text-white tracking-tight">
                     {m.value}
                   </div>
@@ -102,31 +102,31 @@ export default function Hero() {
 
             {/* Hero Showcase Window */}
             <div className="pt-10 animate-fade-in-up delay-500 relative">
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-[#00d9ff]/20 blur-[130px] rounded-full -z-10" />
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-gradient-to-r from-[#6366f1]/25 via-[#38bdf8]/20 to-[#10b981]/20 blur-[135px] rounded-full -z-10" />
 
-              <div className="p-[1px] rounded-2xl bg-gradient-to-b from-[#00d9ff]/35 via-[#26263a] to-[#26263a]/30 mx-auto max-w-5xl shadow-[0_35px_100px_rgba(0,0,0,0.75)]">
-                <div className="rounded-2xl bg-[#0b0b12]/95 overflow-hidden">
+              <div className="p-[1px] rounded-2xl bg-gradient-to-b from-[#6366f1]/45 via-[#38bdf8]/25 to-[#23263a]/40 mx-auto max-w-5xl shadow-[0_35px_100px_rgba(0,0,0,0.75)] transition-transform duration-500 hover:scale-[1.005]">
+                <div className="rounded-2xl bg-[#090b12]/95 overflow-hidden">
                   {/* Window Chrome */}
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-[#242436] bg-[#101018]/90">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-[#23263a] bg-[#0e101b]/90">
                     <div className="flex items-center gap-2">
                       <span className="w-3 h-3 rounded-full bg-[#ff5f56]/85" />
                       <span className="w-3 h-3 rounded-full bg-[#ffbd2e]/85" />
                       <span className="w-3 h-3 rounded-full bg-[#27c93f]/85" />
                     </div>
                     <div className="text-xs font-mono text-[#a1a1aa] flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#3ddc84]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse" />
                       windows-companion — System Tray Suite
                     </div>
-                    <div className="text-[11px] font-mono text-[#00d9ff] px-2.5 py-0.5 rounded-full bg-[#00d9ff]/10 border border-[#00d9ff]/25">
+                    <div className="text-[11px] font-mono text-[#c7d2fe] px-2.5 py-0.5 rounded-full bg-[#6366f1]/15 border border-[#6366f1]/30">
                       Qt 6 Native
                     </div>
                   </div>
 
-                  <div className="p-2 sm:p-3 bg-[#07070c]">
+                  <div className="p-2 sm:p-3 bg-[#05060b]">
                     <img
                       src="/screenshot-hero.png"
                       alt="Windows Companion Desktop Interface"
-                      className="w-full h-auto rounded-xl border border-[#1a1a28]"
+                      className="w-full h-auto rounded-xl border border-[#1a1d2e]"
                       style={{ maxHeight: '600px', objectFit: 'cover', objectPosition: 'top' }}
                     />
                   </div>
@@ -138,7 +138,7 @@ export default function Hero() {
       </section>
 
       {/* Tech Stack Bar */}
-      <section className="py-14 px-6 bg-[#101018]/50 border-y border-[#242436]/60">
+      <section className="py-14 px-6 bg-[#0c0e17]/60 border-y border-[#23263a]/70">
         <div className="max-w-6xl mx-auto text-center">
           <p className="text-xs uppercase tracking-[0.2em] text-[#a1a1aa] mb-5 font-mono">
             Engineered With
